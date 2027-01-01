@@ -15,17 +15,17 @@ type Replacer = (this: Iterable, key: string, valueAfterNativeJsonStringify: unk
  * `addPathToReplacer(replacer)` adds `getPath()` to the `replacer()` callback as last parameter.
  */
 function addPathToReplacer(replacer: Replacer) {
-  const places = new WeakMap<Iterable, PathObject>()
+  const pathObjects = new WeakMap<Iterable, PathObject>()
   return replacerForJsonStringify
   function replacerForJsonStringify(this: Iterable, key: string, valueAfterNativeJsonStringify: unknown) {
-    const place = { parent: places.get(this), key, isArrayItem: Array.isArray(this) }
-    if (isIterable(valueAfterNativeJsonStringify)) places.set(valueAfterNativeJsonStringify, place)
-    return replacer.call(this, key, valueAfterNativeJsonStringify, () => getPath(place))
+    const pathObject = { parent: pathObjects.get(this), key, isArrayItem: Array.isArray(this) }
+    if (isIterable(valueAfterNativeJsonStringify)) pathObjects.set(valueAfterNativeJsonStringify, pathObject)
+    return replacer.call(this, key, valueAfterNativeJsonStringify, () => getPath(pathObject))
   }
 }
-function getPath(place: PathObject): Path {
+function getPath(pathObject: PathObject): Path {
   const path: Path = []
-  for (let at: PathObject | undefined = place; at; at = at.parent) {
+  for (let at: PathObject | undefined = pathObject; at; at = at.parent) {
     if (at.key === '') continue
     if (at.isArrayItem) path.push(parseInt(at.key, 10))
     else path.push(at.key)
