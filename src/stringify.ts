@@ -90,7 +90,7 @@ function stringify(
 
   return serialized
 
-  function replacer(this: Iterable, key: string, _valueAfterNativeJsonStringify: unknown, path: Path) {
+  function replacer(this: Iterable, key: string, _valueAfterNativeJsonStringify: unknown, getPath: () => Path) {
     const valueOriginal = this[key]
     let value = valueOriginal
 
@@ -106,13 +106,14 @@ function stringify(
       throw genErr({
         value,
         valueType: 'React element',
-        path,
+        path: getPath(),
         rootValueName: valueName,
       })
     }
 
     if (isCallable(value)) {
       const functionName = value.name
+      const path = getPath()
       throw genErr({
         value,
         valueType: 'function',
