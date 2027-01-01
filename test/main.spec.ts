@@ -15,6 +15,28 @@ describe('basics', () => {
   })
 })
 
+describe('toJSON()', () => {
+  it('is called, like JSON.stringify() does', () => {
+    class Money {
+      amount = 5
+      toJSON() {
+        return { amount: this.amount, updated: new Date(0) }
+      }
+    }
+    const obj = { url: new URL('https://example.org/a'), list: [new Money()], str: { toJSON: () => '!Date:' } }
+    expect(parse(stringify(obj))).toEqual({
+      url: 'https://example.org/a',
+      list: [{ amount: 5, updated: new Date(0) }],
+      str: '!Date:',
+    })
+    expect(stringify(new URL('https://example.org'), { htmlScriptSafe: false })).toBe('"https://example.org/"')
+  })
+  it('is ignored for supported types', () => {
+    const obj = { date: new Date(0), bytes: Buffer.from([1, 2]) }
+    expect(parse(stringify(obj))).toEqual({ date: new Date(0), bytes: new Uint8Array([1, 2]) })
+  })
+})
+
 describe('escaping', () => {
   it('avoids collision with character `!`', () => {
     ;['!undefined', '!Date:2021-01-12T21:22:42.143Z', '!NaN', '!Infinity', `!RegExp:/^\d+$/g`].forEach((val) => {

@@ -90,7 +90,7 @@ function stringify(
 
   return serialized
 
-  function replacer(this: Iterable, key: string, _valueAfterNativeJsonStringify: unknown, getPath: () => Path) {
+  function replacer(this: Iterable, key: string, valueAfterNativeJsonStringify: unknown, getPath: () => Path) {
     const valueOriginal = this[key]
     let value = valueOriginal
 
@@ -99,6 +99,9 @@ function stringify(
       if (ret) {
         value = ret.replacement
         if (ret.resolved !== false) return value
+      } else if (valueAfterNativeJsonStringify !== valueOriginal && !types.some(({ is }) => is(valueOriginal) as any)) {
+        // `valueOriginal` has a `toJSON()` method: use its result, like `JSON.stringify()` does — except for the types we support (e.g. `Date`)
+        value = valueAfterNativeJsonStringify
       }
     }
 
