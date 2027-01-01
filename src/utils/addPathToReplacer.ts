@@ -8,14 +8,14 @@ export type { Path }
 type Path = (string | number)[]
 type Iterable = Record<string, unknown>
 type Replacer = (this: Iterable, key: string, valueAfterNativeJsonStringify: unknown, getPath: () => Path) => unknown
-type Place = { parent: Place | undefined; key: string; isArrayItem: boolean }
+type PathObject = { parent: PathObject | undefined; key: string; isArrayItem: boolean }
 /**
  * The `replacer()` callback of `JSON.stringify()` doesn't provide the path of the object property that is being stringified.
  *
  * `addPathToReplacer(replacer)` adds `getPath()` to the `replacer()` callback as last parameter.
  */
 function addPathToReplacer(replacer: Replacer) {
-  const places = new WeakMap<Iterable, Place>()
+  const places = new WeakMap<Iterable, PathObject>()
   return replacerForJsonStringify
   function replacerForJsonStringify(this: Iterable, key: string, valueAfterNativeJsonStringify: unknown) {
     const place = { parent: places.get(this), key, isArrayItem: Array.isArray(this) }
@@ -23,9 +23,9 @@ function addPathToReplacer(replacer: Replacer) {
     return replacer.call(this, key, valueAfterNativeJsonStringify, () => getPath(place))
   }
 }
-function getPath(place: Place): Path {
+function getPath(place: PathObject): Path {
   const path: Path = []
-  for (let at: Place | undefined = place; at; at = at.parent) {
+  for (let at: PathObject | undefined = place; at; at = at.parent) {
     if (at.key === '') continue
     if (at.isArrayItem) path.push(parseInt(at.key, 10))
     else path.push(at.key)
