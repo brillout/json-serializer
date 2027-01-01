@@ -24,8 +24,6 @@ function parse(str: string, options: Options = {}): unknown {
 function parseTransform(value: unknown, options: Options = {}, path: readonly string[] = []): unknown {
   return transform(value, options, [...path])
 }
-
-/** All values share the array `path`, as a copy for each is slow for deeply nested values. */
 function transform(value: unknown, options: Options, path: string[]): unknown {
   if (typeof value === 'string') {
     return reviver(value, options, path)
@@ -38,6 +36,8 @@ function transform(value: unknown, options: Options, path: string[]): unknown {
     Object.entries(value).forEach(([key, val]: [string, unknown]) => {
       path.push(key)
       ;(value as Record<string, unknown>)[key] = transform(val, options, path)
+      // All values share the array `path`, as a copy for each is slow for deeply nested values
+      // https://github.com/brillout/json-serializer/pull/27
       path.pop()
     })
   }

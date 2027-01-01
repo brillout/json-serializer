@@ -3,6 +3,7 @@ export type { Iterable }
 export type { Path }
 
 // https://stackoverflow.com/questions/61681176/json-stringify-replacer-how-to-get-full-path/63957172#63957172
+// https://github.com/brillout/json-serializer/pull/27
 
 type Path = (string | number)[]
 type Iterable = Record<string, unknown>
@@ -11,7 +12,7 @@ type Place = { parent: Place | undefined; key: string; isArrayItem: boolean }
 /**
  * The `replacer()` callback of `JSON.stringify()` doesn't provide the path of the object property that is being stringified.
  *
- * `addPathToReplacer(replacer)` adds `getPath()` to the `replacer()` callback as last parameter: building the path for each value is slow for deeply nested values.
+ * `addPathToReplacer(replacer)` adds `getPath()` to the `replacer()` callback as last parameter.
  */
 function addPathToReplacer(replacer: Replacer) {
   const places = new WeakMap<Iterable, Place>()
