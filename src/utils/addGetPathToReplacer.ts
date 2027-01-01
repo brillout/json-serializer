@@ -1,5 +1,4 @@
-// TODO/after-merge: rename_full addPathToReplacer addGetPathToReplacer
-export { addPathToReplacer }
+export { addGetPathToReplacer }
 export type { Iterable }
 export type { Path }
 
@@ -13,9 +12,9 @@ type Replacer = (this: Iterable, key: string, valueAfterNativeJsonStringify: unk
 /**
  * The `replacer()` callback of `JSON.stringify()` doesn't provide the path of the object property that is being stringified.
  *
- * `addPathToReplacer(replacer)` adds `getPath()` to the `replacer()` callback as last parameter.
+ * `addGetPathToReplacer(replacer)` adds `getPath()` to the `replacer()` callback as last parameter.
  */
-function addPathToReplacer(replacer: Replacer) {
+function addGetPathToReplacer(replacer: Replacer) {
   const pathObjects = new WeakMap<Iterable, PathObject>()
   return replacerForJsonStringify
   function replacerForJsonStringify(this: Iterable, key: string, valueAfterNativeJsonStringify: unknown) {

@@ -6,7 +6,7 @@ import { types } from './types.js'
 import { isReactElement } from './utils/isReactElement.js'
 import { isCallable } from './utils/isCallable.js'
 import { isObject } from './utils/isObject.js'
-import { addPathToReplacer, type Iterable, type Path } from './utils/addPathToReplacer.js'
+import { addGetPathToReplacer, type Iterable, type Path } from './utils/addGetPathToReplacer.js'
 
 type Replacer = (
   this: Iterable,
@@ -73,7 +73,7 @@ function stringify(
   //    - Cyclic references
   //    - Functions
   //    - React elements
-  const serializer = (val: unknown) => JSON.stringify(val, addPathToReplacer(replacer), space)
+  const serializer = (val: unknown) => JSON.stringify(val, addGetPathToReplacer(replacer), space)
 
   let serialized = serializer(value)
   // No `parse()` counterpart is needed: `\u003c` and `\/` are standard JSON escapes that `JSON.parse()` decodes back to `<` and `/`, so the round-trip stays transparent (only the serialized string changes).
