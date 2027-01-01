@@ -1,3 +1,12 @@
+## [0.5.28](https://github.com/brillout/json-serializer/compare/v0.5.27...v0.5.28) (2027-01-01)
+
+
+### Bug Fixes
+
+* make `parse()` and `stringify()` fast for deeply nested values ([#27](https://github.com/brillout/json-serializer/issues/27)) ([564a61b](https://github.com/brillout/json-serializer/commit/564a61b9f143e84d2aefc84e58002bdaf2d17b1e))
+
+
+
 ## [0.5.27](https://github.com/brillout/json-serializer/compare/v0.5.26...v0.5.27) (2026-09-30)
 
 
