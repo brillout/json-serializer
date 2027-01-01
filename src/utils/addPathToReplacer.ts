@@ -6,9 +6,9 @@ export type { Path }
 // https://github.com/brillout/json-serializer/pull/27
 
 type Path = (string | number)[]
+type PathObject = { parent: PathObject | undefined; key: string; isArrayItem: boolean }
 type Iterable = Record<string, unknown>
 type Replacer = (this: Iterable, key: string, valueAfterNativeJsonStringify: unknown, getPath: () => Path) => unknown
-type PathObject = { parent: PathObject | undefined; key: string; isArrayItem: boolean }
 /**
  * The `replacer()` callback of `JSON.stringify()` doesn't provide the path of the object property that is being stringified.
  *
