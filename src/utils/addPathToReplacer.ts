@@ -1,3 +1,4 @@
+// TODO/after-merge: rename_full addPathToReplacer addGetPathToReplacer
 export { addPathToReplacer }
 export type { Iterable }
 export type { Path }
