@@ -34,10 +34,10 @@ function transform(value: unknown, options: Options, path: string[]): unknown {
     value !== null
   ) {
     Object.entries(value).forEach(([key, val]: [string, unknown]) => {
-      path.push(key)
-      ;(value as Record<string, unknown>)[key] = transform(val, options, path)
       // All values share the array `path`, as a copy for each is slow for deeply nested values
       // https://github.com/brillout/json-serializer/pull/27
+      path.push(key)
+      ;(value as Record<string, unknown>)[key] = transform(val, options, path)
       path.pop()
     })
   }
