@@ -42,7 +42,7 @@ describe('toJSON()', () => {
     })
     expect(stringify(new Link('https://example.org/'), { htmlScriptSafe: false })).toBe('"https://example.org/"')
   })
-  it('can return a supported type', () => {
+  it('can return a built-in type', () => {
     // Like Preact signals
     class Signal {
       constructor(private value: unknown) {}
@@ -56,7 +56,7 @@ describe('toJSON()', () => {
     // `Date` is preserved
     expect(parse(stringify(obj))).toEqual({ updated: new Date(0) })
   })
-  it('is ignored for supported types', () => {
+  it('is ignored for built-in types', () => {
     const obj = { date: new Date(0), bytes: Buffer.from([1, 2]) }
     // Native behavior
     expect(JSON.parse(JSON.stringify(obj))).toEqual({
