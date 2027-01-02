@@ -75,6 +75,12 @@ const types: readonly Type<any, any>[] = [
     serialize: (val: Uint8Array) => '!Uint8Array:' + toBase64(val),
     deserialize: (str) => fromBase64(str.slice('!Uint8Array:'.length)),
   }),
+  ts({
+    is: (val) => typeof URL !== 'undefined' && val instanceof URL,
+    match: (str) => str.startsWith('!URL:'),
+    serialize: (val: URL) => '!URL:' + val.href,
+    deserialize: (str) => new URL(str.slice('!URL:'.length)),
+  }),
   // Avoid collisions with the special strings defined above
   ts({
     is: (val) => typeof val === 'string' && val.startsWith('!'),

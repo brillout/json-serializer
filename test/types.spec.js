@@ -91,4 +91,25 @@ describe('types', () => {
   it('BigInt', () => {
     assert(parse(stringify(BigInt('42'))) === BigInt('42'))
   })
+  it('URL', () => {
+    for (const href of [
+      'https://user:pw@example.org:8080/a%20b?q=1&q=2#</script>',
+      'mailto:a@example.org',
+      'data:,!a',
+    ]) {
+      const url = new URL(href)
+      const copy = parse(stringify(url))
+      assert(copy instanceof URL)
+      assert(copy.href === url.href)
+      const nested = parse(stringify({ urls: new Map([[url, [url]]]) })).urls
+      const [[key, [val]]] = Array.from(nested.entries())
+      assert(key instanceof URL && key.href === url.href)
+      assert(val instanceof URL && val.href === url.href)
+    }
+    assert(stringify(new URL('https://example.org/a'), { htmlScriptSafe: false }) === '"!URL:https://example.org/a"')
+    // Strings aren't mistaken for a `URL`
+    for (const str of ['https://example.org/', '!URL:https://example.org/']) {
+      assert(parse(stringify(str)) === str)
+    }
+  })
 })
