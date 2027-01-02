@@ -47,6 +47,16 @@ describe('types', () => {
     assert(s1.has('7') === true)
     assert(s2.has('7') === true)
   })
+  it('ArrayBuffer', () => {
+    for (const bytes of [[], [0], [0, 128, 255], [60, 47, 115, 62]]) {
+      const copy = parse(stringify({ buffer: new Uint8Array(bytes).buffer })).buffer
+      assert(copy instanceof ArrayBuffer)
+      assert(copy.byteLength === bytes.length)
+      assert.deepStrictEqual(Array.from(new Uint8Array(copy)), bytes)
+    }
+    // Strings aren't mistaken for an `ArrayBuffer`
+    assert(parse(stringify('!ArrayBuffer:AA')) === '!ArrayBuffer:AA')
+  })
   it('Uint8Array', () => {
     for (const bytes of [new Uint8Array([0, 128, 255]), new Uint8Array(), new Uint8Array(200000).fill(0xc3)]) {
       const copy = parse(stringify(bytes))

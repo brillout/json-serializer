@@ -7,6 +7,7 @@ Same as JSON but with added support for:
  - `Map`
  - `BigInt`
  - `RegExp`
+ - `ArrayBuffer`
  - `Uint8Array`
  - `URL`
  - `NaN`
