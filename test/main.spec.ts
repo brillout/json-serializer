@@ -23,20 +23,26 @@ describe('toJSON()', () => {
         return { amount: this.amount, updated: new Date(0) }
       }
     }
-    const obj = { url: new URL('https://example.org/a'), list: [new Money()], str: { toJSON: () => '!Date:' } }
+    class Link {
+      constructor(private href: string) {}
+      toJSON() {
+        return this.href
+      }
+    }
+    const obj = { link: new Link('https://example.org/a'), list: [new Money()], str: { toJSON: () => '!Date:' } }
     // Native behavior
     expect(JSON.parse(JSON.stringify(obj))).toEqual({
-      url: 'https://example.org/a',
+      link: 'https://example.org/a',
       list: [{ amount: 5, updated: '1970-01-01T00:00:00.000Z' }],
       str: '!Date:',
     })
     // Same, but `Date` is preserved
     expect(parse(stringify(obj))).toEqual({
-      url: 'https://example.org/a',
+      link: 'https://example.org/a',
       list: [{ amount: 5, updated: new Date(0) }],
       str: '!Date:',
     })
-    expect(stringify(new URL('https://example.org'), { htmlScriptSafe: false })).toBe('"https://example.org/"')
+    expect(stringify(new Link('https://example.org/'), { htmlScriptSafe: false })).toBe('"https://example.org/"')
   })
   it('is ignored for supported types', () => {
     const obj = { date: new Date(0), bytes: Buffer.from([1, 2]) }
