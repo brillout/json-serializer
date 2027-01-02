@@ -106,7 +106,7 @@ function stringify(
 
     if (value === valueOriginal && valueAfterNativeJsonStringify !== valueOriginal) {
       // `valueOriginal` has a `toJSON()` method: use its result, like `JSON.stringify()` does
-      // - Except for built-in types (e.g. `Date`)
+      // - Except when the original value is already handled
       value = valueAfterNativeJsonStringify
       // Allow `toJSON()` to return a supported built-in type, e.g. `toJSON() { return new Date() }`
       value = serializeBuiltInType(value, serializer)
