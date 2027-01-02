@@ -90,7 +90,7 @@ function stringify(
 
   return serialized
 
-  function replacer(this: Iterable, key: string, _valueAfterNativeJsonStringify: unknown, getPath: () => Path) {
+  function replacer(this: Iterable, key: string, valueAfterNativeJsonStringify: unknown, getPath: () => Path) {
     const valueOriginal = this[key]
     let value = valueOriginal
 
@@ -100,6 +100,16 @@ function stringify(
         value = ret.replacement
         if (ret.resolved !== false) return value
       }
+    }
+
+    value = serializeBuiltInType(value, serializer)
+
+    if (value === valueOriginal && valueAfterNativeJsonStringify !== valueOriginal) {
+      // `valueOriginal` has a `toJSON()` method: use its result, like `JSON.stringify()` does
+      // - Except when the original value is already handled
+      value = valueAfterNativeJsonStringify
+      // Allow `toJSON()` to return a supported built-in type, e.g. `toJSON() { return new Date() }`
+      value = serializeBuiltInType(value, serializer)
     }
 
     if (forbidReactElements && isReactElement(value)) {
@@ -123,13 +133,6 @@ function stringify(
       })
     }
 
-    for (const { is, serialize } of types.slice().reverse()) {
-      if (is(value) as any) {
-        //@ts-ignore
-        return serialize(value, serializer)
-      }
-    }
-
     if (sortObjectKeys && isObject(value)) {
       const copy: Record<string, unknown> = {}
       Object.keys(value)
@@ -142,6 +145,13 @@ function stringify(
 
     return value
   }
+}
+
+function serializeBuiltInType(value: unknown, serializer: (value: unknown) => string): unknown {
+  for (const { is, serialize } of types.slice().reverse()) {
+    if (is(value) as any) return serialize(value, serializer)
+  }
+  return value
 }
 
 function genErr({
