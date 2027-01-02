@@ -9,6 +9,7 @@ Same as JSON but with added support for:
  - `RegExp`
  - `Uint8Array`
  - `URL`
+ - `URLSearchParams`
  - `NaN`
  - `Infinity`
 

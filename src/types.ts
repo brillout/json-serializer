@@ -81,6 +81,12 @@ const types: readonly Type<any, any>[] = [
     serialize: (val: URL) => '!URL:' + val.href,
     deserialize: (str) => new URL(str.slice('!URL:'.length)),
   }),
+  ts({
+    is: (val) => typeof URLSearchParams !== 'undefined' && val instanceof URLSearchParams,
+    match: (str) => str.startsWith('!URLSearchParams:'),
+    serialize: (val: URLSearchParams) => '!URLSearchParams:' + val.toString(),
+    deserialize: (str) => new URLSearchParams(str.slice('!URLSearchParams:'.length)),
+  }),
   // Avoid collisions with the special strings defined above
   ts({
     is: (val) => typeof val === 'string' && val.startsWith('!'),
