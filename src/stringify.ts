@@ -110,7 +110,6 @@ function stringify(
       value = serializeBuiltInType(valueAfterNativeJsonStringify, serializer)
     }
 
-
     if (forbidReactElements && isReactElement(value)) {
       throw genErr({
         value,
