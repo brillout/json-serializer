@@ -75,6 +75,21 @@ const types: readonly Type<any, any>[] = [
     serialize: (val: Uint8Array) => '!Uint8Array:' + toBase64(val),
     deserialize: (str) => fromBase64(str.slice('!Uint8Array:'.length)),
   }),
+  // The other typed arrays, and `DataView`
+  ts({
+    is: (val) => ArrayBuffer.isView(val) && !(val instanceof Uint8Array),
+    match: (str) => arrayBufferViewRE.test(str),
+    serialize: (val: ArrayBufferView) =>
+      // Only the bytes of the view: the rest of its `ArrayBuffer` may be unrelated data
+      `!${getTypeName(val)}:${toBase64(new Uint8Array(val.buffer, val.byteOffset, val.byteLength))}`,
+    deserialize: (str) => {
+      const [prefix, typeName] = str.match(arrayBufferViewRE)! as unknown as [string, string]
+      const View = (globalThis as any)[typeName] as (new (buffer: ArrayBufferLike) => ArrayBufferView) | undefined
+      if (!View)
+        throw new Error(`Your JavaScript environment does not support ${typeName}. Consider adding a polyfill.`)
+      return new View(fromBase64(str.slice(prefix.length)).buffer)
+    },
+  }),
   ts({
     is: (val) => typeof URL !== 'undefined' && val instanceof URL,
     match: (str) => str.startsWith('!URL:'),
@@ -100,6 +115,13 @@ type Type<ValueType, IntermediateType> = {
 // Type check
 function ts<T, IntermediateType>(t: Type<T, IntermediateType>) {
   return t
+}
+
+const arrayBufferViewRE =
+  /^!(Int8Array|Uint8ClampedArray|Int16Array|Uint16Array|Int32Array|Uint32Array|Float16Array|Float32Array|Float64Array|BigInt64Array|BigUint64Array|DataView):/
+// E.g. `Float32Array` — also for subclasses, and when the code is minified
+function getTypeName(val: ArrayBufferView): string {
+  return (val as ArrayBufferView & { [Symbol.toStringTag]: string })[Symbol.toStringTag]
 }
 
 // base64url without padding: no `/` for `htmlScriptSafe` to escape
