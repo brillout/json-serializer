@@ -84,6 +84,7 @@ Same as JSON but with added support for:
  - `Map`
  - `BigInt`
  - `RegExp`
+ - `ArrayBuffer`
  - `Uint8Array`
  - Other typed arrays (`Float32Array`, `BigInt64Array`, ...) and `DataView`
  - `URL`

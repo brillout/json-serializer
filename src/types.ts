@@ -70,6 +70,12 @@ const types: readonly Type<any, any>[] = [
     deserialize: (str, parser) => new Set(parser(str.slice('!Set:'.length))),
   }),
   ts({
+    is: (val) => val instanceof ArrayBuffer,
+    match: (str) => str.startsWith('!ArrayBuffer:'),
+    serialize: (val: ArrayBuffer) => '!ArrayBuffer:' + toBase64(new Uint8Array(val)),
+    deserialize: (str) => fromBase64(str.slice('!ArrayBuffer:'.length)).buffer as ArrayBuffer,
+  }),
+  ts({
     is: (val) => val instanceof Uint8Array,
     match: (str) => str.startsWith('!Uint8Array:'),
     serialize: (val: Uint8Array) => '!Uint8Array:' + toBase64(val),
