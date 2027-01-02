@@ -1,3 +1,17 @@
+## [0.5.29](https://github.com/brillout/json-serializer/compare/v0.5.28...v0.5.29) (2027-01-02)
+
+
+### Bug Fixes
+
+* call `toJSON()` like `JSON.stringify()` does ([#30](https://github.com/brillout/json-serializer/issues/30)) ([34ca586](https://github.com/brillout/json-serializer/commit/34ca5869a75207bbbbae04a91a81d0ddee18d496))
+* support `-0` ([#32](https://github.com/brillout/json-serializer/issues/32)) ([90dcd31](https://github.com/brillout/json-serializer/commit/90dcd3100f9fe1c16292ed52f0e2c36095b116d1))
+* support `ArrayBuffer` ([#33](https://github.com/brillout/json-serializer/issues/33)) ([8119278](https://github.com/brillout/json-serializer/commit/81192786edb02455c98b1d7241739b2843890a5a))
+* support `URL` ([#29](https://github.com/brillout/json-serializer/issues/29)) ([fbccdb8](https://github.com/brillout/json-serializer/commit/fbccdb8bad26100af335e5db7ed53219afc1e1d6))
+* support `URLSearchParams` ([#31](https://github.com/brillout/json-serializer/issues/31)) ([a71c6db](https://github.com/brillout/json-serializer/commit/a71c6db4a404cab7af48df5471c6fea8c5fe647d))
+* support all typed arrays and `DataView` ([#34](https://github.com/brillout/json-serializer/issues/34)) ([13e4f0d](https://github.com/brillout/json-serializer/commit/13e4f0d55560d030bf463001fb908e24f3e22e60))
+
+
+
 ## [0.5.28](https://github.com/brillout/json-serializer/compare/v0.5.27...v0.5.28) (2027-01-01)
 
 
