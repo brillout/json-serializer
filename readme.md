@@ -89,6 +89,7 @@ Same as JSON but with added support for:
  - Other typed arrays (`Float32Array`, `BigInt64Array`, ...) and `DataView`
  - `URL`
  - `NaN`
+ - `-0`
  - `Infinity`
 
 JSON is a good serializer for JavaScript values but

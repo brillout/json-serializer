@@ -26,6 +26,12 @@ const types: readonly Type<any, any>[] = [
     deserialize: () => NaN,
   }),
   ts({
+    is: (val) => Object.is(val, -0),
+    match: (str) => str === '!-0',
+    serialize: () => '!-0',
+    deserialize: (): number => -0,
+  }),
+  ts({
     is: (val) => val instanceof Date,
     match: (str) => str.startsWith('!Date:'),
     serialize: (val: Date) => '!Date:' + val.toISOString(),
