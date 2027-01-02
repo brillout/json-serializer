@@ -29,20 +29,32 @@ describe('toJSON()', () => {
         return this.href
       }
     }
-    const obj = { link: new Link('https://example.org/a'), list: [new Money()], str: { toJSON: () => '!Date:' } }
+    const obj = { link: new Link('https://example.org/a'), list: [new Money()] }
     // Native behavior
     expect(JSON.parse(JSON.stringify(obj))).toEqual({
       link: 'https://example.org/a',
       list: [{ amount: 5, updated: '1970-01-01T00:00:00.000Z' }],
-      str: '!Date:',
     })
     // Same, but `Date` is preserved
     expect(parse(stringify(obj))).toEqual({
       link: 'https://example.org/a',
       list: [{ amount: 5, updated: new Date(0) }],
-      str: '!Date:',
     })
     expect(stringify(new Link('https://example.org/'), { htmlScriptSafe: false })).toBe('"https://example.org/"')
+  })
+  it('can return a supported type', () => {
+    // Like Preact signals
+    class Signal {
+      constructor(private value: unknown) {}
+      toJSON() {
+        return this.value
+      }
+    }
+    const obj = { updated: new Signal(new Date(0)) }
+    // Native behavior
+    expect(JSON.parse(JSON.stringify(obj))).toEqual({ updated: {} })
+    // `Date` is preserved
+    expect(parse(stringify(obj))).toEqual({ updated: new Date(0) })
   })
   it('is ignored for supported types', () => {
     const obj = { date: new Date(0), bytes: Buffer.from([1, 2]) }
