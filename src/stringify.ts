@@ -123,17 +123,12 @@ function stringify(
       })
     }
 
-    for (const { is, serialize } of types.slice().reverse()) {
-      if (is(value) as any) {
-        value = serialize(value, serializer)
-        break
-      }
-    }
+    value = serializeSupportedType(value, serializer)
 
     if (value === valueOriginal && valueAfterNativeJsonStringify !== valueOriginal) {
       // `valueOriginal` has a `toJSON()` method: use its result, like `JSON.stringify()` does
       // - Except for supported types (e.g. `Date`)
-      value = valueAfterNativeJsonStringify
+      value = serializeSupportedType(valueAfterNativeJsonStringify, serializer)
     }
 
     if (sortObjectKeys && isObject(value)) {
@@ -148,6 +143,13 @@ function stringify(
 
     return value
   }
+}
+
+function serializeSupportedType(value: unknown, serializer: (value: unknown) => string): unknown {
+  for (const { is, serialize } of types.slice().reverse()) {
+    if (is(value) as any) return serialize(value, serializer)
+  }
+  return value
 }
 
 function genErr({
