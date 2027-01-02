@@ -128,8 +128,8 @@ function stringify(
 
     for (const { is, serialize } of types.slice().reverse()) {
       if (is(value) as any) {
-        //@ts-ignore
-        return serialize(value, serializer)
+        value = serialize(value, serializer)
+        break
       }
     }
 
