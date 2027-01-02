@@ -8,6 +8,7 @@ Same as JSON but with added support for:
  - `BigInt`
  - `RegExp`
  - `Uint8Array`
+ - Other typed arrays (`Float32Array`, `BigInt64Array`, ...) and `DataView`
  - `URL`
  - `NaN`
  - `Infinity`
