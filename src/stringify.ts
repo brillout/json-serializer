@@ -107,7 +107,9 @@ function stringify(
     if (value === valueOriginal && valueAfterNativeJsonStringify !== valueOriginal) {
       // `valueOriginal` has a `toJSON()` method: use its result, like `JSON.stringify()` does
       // - Except for built-in types (e.g. `Date`)
-      value = serializeBuiltInType(valueAfterNativeJsonStringify, serializer)
+      value = valueAfterNativeJsonStringify
+      // TODO/ai: add comment
+      value = serializeBuiltInType(value, serializer)
     }
 
     if (forbidReactElements && isReactElement(value)) {
