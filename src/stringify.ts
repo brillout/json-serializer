@@ -108,7 +108,7 @@ function stringify(
       // `valueOriginal` has a `toJSON()` method: use its result, like `JSON.stringify()` does
       // - Except for built-in types (e.g. `Date`)
       value = valueAfterNativeJsonStringify
-      // TODO/ai: add comment
+      // `toJSON()` can return a built-in type, e.g. `toJSON() { return new Date() }`
       value = serializeBuiltInType(value, serializer)
     }
 
