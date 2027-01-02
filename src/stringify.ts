@@ -102,6 +102,15 @@ function stringify(
       }
     }
 
+    value = serializeBuiltInType(value, serializer)
+
+    if (value === valueOriginal && valueAfterNativeJsonStringify !== valueOriginal) {
+      // `valueOriginal` has a `toJSON()` method: use its result, like `JSON.stringify()` does
+      // - Except for built-in types (e.g. `Date`)
+      value = serializeBuiltInType(valueAfterNativeJsonStringify, serializer)
+    }
+
+
     if (forbidReactElements && isReactElement(value)) {
       throw genErr({
         value,
@@ -121,14 +130,6 @@ function stringify(
         rootValueName: valueName,
         problematicValueName: path.length === 0 ? functionName : undefined,
       })
-    }
-
-    value = serializeBuiltInType(value, serializer)
-
-    if (value === valueOriginal && valueAfterNativeJsonStringify !== valueOriginal) {
-      // `valueOriginal` has a `toJSON()` method: use its result, like `JSON.stringify()` does
-      // - Except for built-in types (e.g. `Date`)
-      value = serializeBuiltInType(valueAfterNativeJsonStringify, serializer)
     }
 
     if (sortObjectKeys && isObject(value)) {
