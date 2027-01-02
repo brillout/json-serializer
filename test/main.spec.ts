@@ -24,6 +24,13 @@ describe('toJSON()', () => {
       }
     }
     const obj = { url: new URL('https://example.org/a'), list: [new Money()], str: { toJSON: () => '!Date:' } }
+    // Native behavior
+    expect(JSON.parse(JSON.stringify(obj))).toEqual({
+      url: 'https://example.org/a',
+      list: [{ amount: 5, updated: '1970-01-01T00:00:00.000Z' }],
+      str: '!Date:',
+    })
+    // Same, but `Date` is preserved
     expect(parse(stringify(obj))).toEqual({
       url: 'https://example.org/a',
       list: [{ amount: 5, updated: new Date(0) }],
@@ -33,6 +40,12 @@ describe('toJSON()', () => {
   })
   it('is ignored for supported types', () => {
     const obj = { date: new Date(0), bytes: Buffer.from([1, 2]) }
+    // Native behavior
+    expect(JSON.parse(JSON.stringify(obj))).toEqual({
+      date: '1970-01-01T00:00:00.000Z',
+      bytes: { type: 'Buffer', data: [1, 2] },
+    })
+    // `Date` and `Uint8Array` are preserved
     expect(parse(stringify(obj))).toEqual({ date: new Date(0), bytes: new Uint8Array([1, 2]) })
   })
 })
