@@ -88,6 +88,7 @@ Same as JSON but with added support for:
  - `Uint8Array`
  - Other typed arrays (`Float32Array`, `BigInt64Array`, ...) and `DataView`
  - `URL`
+ - `URLSearchParams`
  - `NaN`
  - `-0`
  - `Infinity`

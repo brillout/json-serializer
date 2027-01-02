@@ -169,4 +169,28 @@ describe('types', () => {
       assert(parse(stringify(str)) === str)
     }
   })
+  it('URLSearchParams', () => {
+    for (const entries of [
+      [],
+      // Repeated keys, in order
+      [
+        ['tag', 'a'],
+        ['q', 'b'],
+        ['tag', 'c'],
+      ],
+      // Special characters
+      [
+        ['?a&b=c', '1+1 = 2 & 50%'],
+        ['', ''],
+        ['é', '</script>'],
+      ],
+    ]) {
+      const copy = parse(stringify({ params: new URLSearchParams(entries) })).params
+      assert(copy instanceof URLSearchParams)
+      assert.deepStrictEqual(Array.from(copy), entries)
+    }
+    assert(stringify(new URLSearchParams('?a=1&b=2')) === '"!URLSearchParams:a=1&b=2"')
+    // Strings aren't mistaken for a `URLSearchParams`
+    assert(parse(stringify('!URLSearchParams:a=1')) === '!URLSearchParams:a=1')
+  })
 })
