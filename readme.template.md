@@ -7,9 +7,13 @@ Same as JSON but with added support for:
  - `Map`
  - `BigInt`
  - `RegExp`
+ - `ArrayBuffer`
  - `Uint8Array`
+ - Other typed arrays (`Float32Array`, `BigInt64Array`, ...) and `DataView`
  - `URL`
+ - `URLSearchParams`
  - `NaN`
+ - `-0`
  - `Infinity`
 
 JSON is a good serializer for JavaScript values but

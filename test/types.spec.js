@@ -18,6 +18,15 @@ describe('types', () => {
     assert(isNaN(parse(stringify(NaN))))
     assert(isNaN(parse(stringify({ is: { nan: NaN } })).is.nan))
   })
+  it('-0', () => {
+    assert(Object.is(parse(stringify(-0)), -0))
+    assert(Object.is(parse(stringify({ is: [-0] })).is[0], -0))
+    // `0` is unaffected
+    assert(stringify(0) === '0')
+    assert(Object.is(parse(stringify(0)), 0))
+    // Strings aren't mistaken for `-0`
+    assert(parse(stringify('!-0')) === '!-0')
+  })
   it('Infinity', () => {
     assert(parse(stringify(Infinity)) === Infinity)
     assert(parse(stringify({ sideProp: 42, is: { inf: Infinity } })).is.inf === Infinity)
@@ -46,6 +55,16 @@ describe('types', () => {
     assert(s2.has(42) === true)
     assert(s1.has('7') === true)
     assert(s2.has('7') === true)
+  })
+  it('ArrayBuffer', () => {
+    for (const bytes of [[], [0], [0, 128, 255], [60, 47, 115, 62]]) {
+      const copy = parse(stringify({ buffer: new Uint8Array(bytes).buffer })).buffer
+      assert(copy instanceof ArrayBuffer)
+      assert(copy.byteLength === bytes.length)
+      assert.deepStrictEqual(Array.from(new Uint8Array(copy)), bytes)
+    }
+    // Strings aren't mistaken for an `ArrayBuffer`
+    assert(parse(stringify('!ArrayBuffer:AA')) === '!ArrayBuffer:AA')
   })
   it('Uint8Array', () => {
     for (const bytes of [new Uint8Array([0, 128, 255]), new Uint8Array(), new Uint8Array(200000).fill(0xc3)]) {
@@ -76,6 +95,44 @@ describe('types', () => {
     }
     const copy = parse(stringify({ bytes: new Uint8Array([60, 47, 115]) }))
     assert.deepStrictEqual(copy.bytes, new Uint8Array([60, 47, 115]))
+  })
+  it('typed arrays', () => {
+    const arrays = [
+      new Int8Array([-128, 0, 127]),
+      new Uint8ClampedArray([0, 128, 255]),
+      new Int16Array([-32768, 0, 32767]),
+      new Uint16Array([0, 65535]),
+      new Int32Array([-2147483648, 2147483647]),
+      new Uint32Array([0, 4294967295]),
+      new Float32Array([1.5, -0, NaN, Infinity]),
+      new Float64Array([0.1, -0, NaN, -Infinity]),
+      new BigInt64Array([-(2n ** 63n), 2n ** 63n - 1n]),
+      new BigUint64Array([0n, 2n ** 64n - 1n]),
+      new Float32Array(),
+    ]
+    if (typeof Float16Array !== 'undefined') arrays.push(new Float16Array([1.5, -0, NaN]))
+    for (const array of arrays) {
+      const copy = parse(stringify({ array })).array
+      assert(copy.constructor === array.constructor)
+      assert.deepStrictEqual(copy, array)
+    }
+    // Strings aren't mistaken for a typed array
+    assert(parse(stringify('!Float32Array:')) === '!Float32Array:')
+  })
+  it('DataView', () => {
+    const copy = parse(stringify(new DataView(new Uint8Array([1, 2, 255]).buffer)))
+    assert(copy instanceof DataView)
+    assert(copy.byteLength === 3)
+    assert(copy.getUint8(2) === 255)
+  })
+  it("doesn't include the bytes outside of a view", () => {
+    const { buffer } = new Uint16Array([1, 2, 3, 4])
+    const array = parse(stringify(new Uint16Array(buffer, 2, 2)))
+    assert.deepStrictEqual(array, new Uint16Array([2, 3]))
+    assert(array.buffer.byteLength === 4)
+    const view = parse(stringify(new DataView(buffer, 2, 2)))
+    assert(view.buffer.byteLength === 2)
+    assert(view.getUint8(0) === new Uint8Array(buffer)[2])
   })
   it('Map', () => {
     const m1 = new Map([[{ a: undefined }, [null, undefined, 42]]])
@@ -111,5 +168,29 @@ describe('types', () => {
     for (const str of ['https://example.org/', '!URL:https://example.org/']) {
       assert(parse(stringify(str)) === str)
     }
+  })
+  it('URLSearchParams', () => {
+    for (const entries of [
+      [],
+      // Repeated keys, in order
+      [
+        ['tag', 'a'],
+        ['q', 'b'],
+        ['tag', 'c'],
+      ],
+      // Special characters
+      [
+        ['?a&b=c', '1+1 = 2 & 50%'],
+        ['', ''],
+        ['é', '</script>'],
+      ],
+    ]) {
+      const copy = parse(stringify({ params: new URLSearchParams(entries) })).params
+      assert(copy instanceof URLSearchParams)
+      assert.deepStrictEqual(Array.from(copy), entries)
+    }
+    assert(stringify(new URLSearchParams('?a=1&b=2')) === '"!URLSearchParams:a=1&b=2"')
+    // Strings aren't mistaken for a `URLSearchParams`
+    assert(parse(stringify('!URLSearchParams:a=1')) === '!URLSearchParams:a=1')
   })
 })
