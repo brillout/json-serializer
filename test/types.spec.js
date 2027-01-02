@@ -18,6 +18,15 @@ describe('types', () => {
     assert(isNaN(parse(stringify(NaN))))
     assert(isNaN(parse(stringify({ is: { nan: NaN } })).is.nan))
   })
+  it('-0', () => {
+    assert(Object.is(parse(stringify(-0)), -0))
+    assert(Object.is(parse(stringify({ is: [-0] })).is[0], -0))
+    // `0` is unaffected
+    assert(stringify(0) === '0')
+    assert(Object.is(parse(stringify(0)), 0))
+    // Strings aren't mistaken for `-0`
+    assert(parse(stringify('!-0')) === '!-0')
+  })
   it('Infinity', () => {
     assert(parse(stringify(Infinity)) === Infinity)
     assert(parse(stringify({ sideProp: 42, is: { inf: Infinity } })).is.inf === Infinity)

@@ -10,6 +10,7 @@ Same as JSON but with added support for:
  - `Uint8Array`
  - `URL`
  - `NaN`
+ - `-0`
  - `Infinity`
 
 JSON is a good serializer for JavaScript values but
