@@ -99,9 +99,6 @@ function stringify(
       if (ret) {
         value = ret.replacement
         if (ret.resolved !== false) return value
-      } else if (valueAfterNativeJsonStringify !== valueOriginal && !types.some(({ is }) => is(valueOriginal) as any)) {
-        // `valueOriginal` has a `toJSON()` method: use its result, like `JSON.stringify()` does — except for the types we support (e.g. `Date`)
-        value = valueAfterNativeJsonStringify
       }
     }
 
@@ -131,6 +128,12 @@ function stringify(
         value = serialize(value, serializer)
         break
       }
+    }
+
+    if (value === valueOriginal && valueAfterNativeJsonStringify !== valueOriginal) {
+      // `valueOriginal` has a `toJSON()` method: use its result, like `JSON.stringify()` does
+      // - Except for supported types (e.g. `Date`)
+      value = valueAfterNativeJsonStringify
     }
 
     if (sortObjectKeys && isObject(value)) {
