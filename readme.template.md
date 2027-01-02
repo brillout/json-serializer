@@ -8,6 +8,7 @@ Same as JSON but with added support for:
  - `BigInt`
  - `RegExp`
  - `Uint8Array`
+ - `URL`
  - `NaN`
  - `Infinity`
 
